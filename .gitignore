@@ -1,0 +1,8 @@
+/*.tgz
+/*.zip
+/*.docx
+/tools/ego-*/
+/预览-*/
+.env
+.env.*
+__pycache__/

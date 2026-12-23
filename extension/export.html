@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN" data-shizhen>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拾帧 · X 收藏动图导出</title>
+  <link rel="icon" href="icon48.png">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/zip-core.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <template id="external-icon">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+  </template>
+  <main>
+    <header>
+      <div class="brand"><img src="art/github-avatar.png" width="27" height="27" alt="">拾帧</div>
+      <nav aria-label="导出流程">
+        <button id="to-scan" aria-current="location">书签扫描</button>
+        <button id="to-review" disabled>动图预览</button>
+      </nav>
+      <a class="external" href="https://x.com/i/bookmarks" target="_blank" rel="noopener noreferrer">
+        打开 X 书签<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
+    </header>
+    <section id="scan" aria-labelledby="title">
+      <div class="intro">
+        <div class="intro-text">
+          <div class="tag" lang="en">X Bookmarks</div>
+          <h1 id="title">导出收藏动图</h1>
+          <p><span>扫描 X 书签，预览并勾选动图，</span><span>打包成一个 ZIP 文件。</span></p>
+        </div>
+        <figure>
+          <img class="scene" src="art/mashiro-sakura.webp" width="900" height="600" alt="椎名真白抱着素描本，站在黄昏的樱花庄前">
+          <img class="companion" src="art/mashiro-pet.webp" width="216" height="320" alt="">
+          <figcaption>椎名真白 ·《樱花庄的宠物女孩》</figcaption>
+        </figure>
+      </div>
+      <div class="counters">
+        <div>
+          <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></svg>已读书签</span>
+          <b id="posts">0</b>
+        </div>
+        <div>
+          <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>找到动图</span>
+          <b id="found">0</b>
+        </div>
+        <div>
+          <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4Z"/></svg>生成 GIF</span>
+          <b id="done">0</b>
+        </div>
+      </div>
+      <div class="task">
+        <div class="status" role="status">
+          <div class="status-line"><strong id="stage">准备就绪</strong><span id="amount"></span></div>
+          <progress id="progress" max="1" value="0" aria-labelledby="stage"></progress>
+          <p id="detail">请先登录 X，扫描期间保持自动打开的书签页在前台。</p>
+        </div>
+        <div class="buttons">
+          <button id="run">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M4 12h16"/></svg>
+            <span id="run-label">扫描书签</span>
+          </button>
+          <button id="partial" class="secondary" hidden>预览已找到的动图</button>
+          <button id="show" class="secondary" hidden>查看文件</button>
+          <button id="cancel" class="secondary" hidden>取消</button>
+        </div>
+      </div>
+    </section>
+    <section id="review" aria-labelledby="review-heading" hidden>
+      <h2 id="review-heading">选择要导出的动图</h2>
+      <div class="selection-bar">
+        <div class="selection">
+          <label><input type="checkbox" id="select-all">全选</label>
+          <output id="selected-count" aria-live="polite"></output>
+        </div>
+        <fieldset id="destination">
+          <legend>ZIP 保存位置</legend>
+          <label><input type="radio" name="destination" value="ask" checked>选择位置</label>
+          <label><input type="radio" name="destination" value="default">默认下载目录</label>
+        </fieldset>
+        <button id="export-selected">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          <span id="export-label">导出所选</span>
+        </button>
+      </div>
+      <div id="gallery" class="gallery"></div>
+      <nav id="pagination" class="pagination" aria-label="动图预览翻页" hidden>
+        <button id="prev-page" class="secondary"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>上一页</button>
+        <span id="page-label"></span>
+        <button id="next-page" class="secondary">下一页<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </nav>
+    </section>
+    <footer>
+      <p>本机转换 · 最长边 640 像素 · 约 12 帧/秒</p>
+      <p>转换失败时保留已下载的 MP4。</p>
+    </footer>
+  </main>
+</body>
+</html>

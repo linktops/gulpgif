@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "拾帧 · X 收藏动图导出",
+  "description": "读取已登录的 X 书签，在本机将动图转换为 GIF，去重并下载为一个 ZIP 文件。",
+  "version": "1.2.0",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": { "default_title": "打开拾帧 · 导出 X 收藏动图" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["downloads"],
+  "host_permissions": ["https://video.twimg.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/i/bookmarks*", "https://x.com/i/history*"],
+      "js": ["capture.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://x.com/i/bookmarks*", "https://x.com/i/history*"],
+      "js": ["reader.js"],
+      "css": ["theme.css"],
+      "run_at": "document_start"
+    }
+  ]
+}
